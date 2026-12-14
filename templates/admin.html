@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Fotografo | PXSet Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0f17;
+            --card-bg: #161922;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background: rgba(22, 25, 34, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .logo {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            background: var(--accent);
+            color: #fff;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            letter-spacing: 1px;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 960px) {
+            .main-container { grid-template-columns: 1fr; }
+        }
+
+        /* Form Card */
+        .panel-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .panel-card h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0d0f17;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            border-color: var(--accent);
+        }
+
+        /* Upload Area */
+        .dropzone {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            background: rgba(13, 15, 23, 0.5);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .dropzone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .dropzone-icon {
+            font-size: 32px;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .dropzone-text {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .file-count {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #34d399;
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Albums Grid */
+        .albums-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .albums-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .album-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .album-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        }
+
+        .album-cover {
+            height: 160px;
+            background: #0d0f17;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .album-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .album-cover-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .album-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .album-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .album-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .pwd-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: monospace;
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-link:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-danger {
+            width: 100%;
+            padding: 9px;
+            background: rgba(220, 38, 38, 0.1);
+            border: 1px solid rgba(220, 38, 38, 0.25);
+            border-radius: 8px;
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #10b981;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            PXSet <span>Fotografo</span>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted);">
+            Pannello di Gestione Gallerie
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- CREA / AGGIORNA GALLERIA -->
+        <div class="panel-card">
+            <h2>Crea / Carica Galleria</h2>
+            <form method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Nome Evento / Cliente</label>
+                    <input type="text" name="titolo" placeholder="es. Matrimonio Giulia e Marco" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password Accesso Cliente</label>
+                    <input type="text" name="password" placeholder="es. Giulia2026" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Seleziona Foto</label>
+                    <div class="dropzone" id="dropzone">
+                        <input type="file" name="foto" id="fileInput" multiple accept="image/*" required onchange="mostraConteggioFile(this)">
+                        <div class="dropzone-icon">📁</div>
+                        <div class="dropzone-text">Trascina le foto qui o <strong style="color:var(--accent);">Sfoglia</strong></div>
+                        <div class="file-count" id="fileCount"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Carica Foto e Pubblica</button>
+            </form>
+        </div>
+
+        <!-- LISTA GALLERIE -->
+        <div class="albums-section">
+            <h2>Gallerie Attive ({{ albums|length }})</h2>
+            <div class="albums-grid">
+                {% for a in albums %}
+                <div class="album-card">
+                    <div class="album-cover">
+                        {% if a.cover %}
+                        <img src="/static/uploads/{{ a.slug }}/thumb/{{ a.cover }}" alt="{{ a.titolo }}">
+                        {% else %}
+                        <div class="album-cover-placeholder">Nessuna foto</div>
+                        {% endif %}
+                    </div>
+                    <div class="album-body">
+                        <div>
+                            <div class="album-title">{{ a.titolo }}</div>
+                            <div class="album-meta">
+                                <span>📷 {{ a.num_foto }} foto</span>
+                                <span>❤️ {{ a.num_pref }} preferiti</span>
+                            </div>
+                            <div class="pwd-badge">
+                                <span>PWD: {{ a.password }}</span>
+                                <button type="button" onclick="copiaTesto('{{ a.password }}')" style="background:none; border:none; color:var(--text-muted); cursor:pointer;" title="Copia Password">📋</button>
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                            <a href="/galleria/{{ a.slug }}" target="_blank" class="btn-link">Apri ↗</a>
+                            <button type="button" class="btn-link" onclick="copiaLink('/galleria/{{ a.slug }}')">Copia Link</button>
+                        </div>
+
+                        <form action="/admin/aggiungi-foto/{{ a.slug }}" method="post" enctype="multipart/form-data" style="margin-bottom: 8px;">
+                            <input type="file" name="foto" multiple accept="image/*" required style="display:none" id="file-{{ a.slug }}" onchange="this.form.submit()">
+                            <button type="button" class="btn-link" style="width:100%" onclick="document.getElementById('file-{{ a.slug }}').click()">+ Aggiungi Foto</button>
+                        </form>
+
+                        <form action="/admin/elimina/{{ a.slug }}" method="post" onsubmit="return confirm('Sei sicuro di voler eliminare definitivamente la galleria «{{ a.titolo }}» e tutte le sue foto?');">
+                            <button type="submit" class="btn-danger">🗑️ Elimina Galleria</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copiato negli appunti!</div>
+
+    <script>
+        function mostraConteggioFile(input) {
+            const fileCount = document.getElementById("fileCount");
+            if (input.files && input.files.length > 0) {
+                fileCount.textContent = `✓ ${input.files.length} file selezionati`;
+            } else {
+                fileCount.textContent = "";
+            }
+        }
+
+        function mostraToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 2500);
+        }
+
+        function copiaTesto(testo) {
+            navigator.clipboard.writeText(testo);
+            mostraToast("Password copiata!");
+        }
+
+        function copiaLink(path) {
+            const url = window.location.origin + path;
+            navigator.clipboard.writeText(url);
+            mostraToast("Link galleria copiato!");
+        }
+    </script>
+</body>
+</html>

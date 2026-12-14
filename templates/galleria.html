@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titolo }} | PXSet Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #111827;
+            --text-muted: #6b7280;
+            --accent-color: #111827;
+            --fav-active: #ef4444;
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            --nav-height: 70px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-sans); background-color: var(--bg-color); color: var(--text-color); -webkit-font-smoothing: antialiased; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            position: relative;
+            height: 80vh;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #ffffff;
+            overflow: hidden;
+            background: #0f1117;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            {% if cover %}
+            background-image: url('/static/uploads/{{ slug }}/thumb/{{ cover }}');
+            {% else %}
+            background: linear-gradient(135deg, #1f2937, #111827);
+            {% endif %}
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.55);
+            transform: scale(1.03);
+            transition: transform 6s ease-out;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.6) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 0 24px;
+            animation: heroFadeIn 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes heroFadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.75);
+            margin-bottom: 16px;
+        }
+
+        .hero-title {
+            font-family: var(--font-serif);
+            font-size: clamp(38px, 6vw, 68px);
+            font-weight: 300;
+            line-height: 1.1;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .hero-meta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.85);
+            text-transform: uppercase;
+        }
+
+        .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s;
+        }
+        .scroll-down:hover { color: #fff; }
+
+        /* --- STICKY NAVBAR --- */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: var(--nav-height);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 36px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-brand {
+            font-family: var(--font-serif);
+            font-size: 22px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: var(--text-color);
+            text-decoration: none;
+        }
+
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f3f4f6;
+            padding: 4px;
+            border-radius: 30px;
+        }
+
+        .nav-tab {
+            border: none;
+            background: transparent;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-tab.active {
+            background: #ffffff;
+            color: var(--text-color);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .badge {
+            background: var(--fav-active);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #374151;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-color);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            border-color: #111827;
+            background: #111827;
+            color: #ffffff;
+        }
+
+        /* --- MASONRY GRID --- */
+        .gallery-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .grid {
+            column-count: 3;
+            column-gap: 20px;
+        }
+
+        @media (max-width: 1100px) { .grid { column-count: 2; } }
+        @media (max-width: 600px) { .grid { column-count: 1; padding: 20px 12px; } .navbar { padding: 0 16px; } }
+
+        .card {
+            break-inside: avoid;
+            margin-bottom: 20px;
+            position: relative;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #f3f4f6;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+        }
+
+        .card img {
+            width: 100%;
+            display: block;
+            cursor: pointer;
+            transition: opacity 0.3s, transform 0.5s ease;
+        }
+
+        .card:hover img {
+            transform: scale(1.02);
+        }
+
+        /* Card Overlay Actions */
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0) 50%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+
+        .card:hover .card-overlay, .card.has-pref .card-overlay {
+            opacity: 1;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: space-between;
+            pointer-events: auto;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #111827;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .icon { width: 14px; height: 14px; fill: currentColor; }
+
+        .fav-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--fav-active);
+            color: #ffffff;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(239,68,68,0.3);
+            z-index: 2;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .fav-indicator .icon { width: 12px; height: 12px; }
+
+        .card.has-pref .fav-indicator {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 80px 20px;
+        }
+        .empty-state h3 { font-family: var(--font-serif); font-size: 28px; font-weight: 400; margin-bottom: 8px; }
+        .empty-state p { color: var(--text-muted); font-size: 14px; }
+
+        /* --- LIGHTBOX --- */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 11, 15, 0.96);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lb-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 32px;
+            color: #ffffff;
+            z-index: 1010;
+        }
+
+        .lb-title {
+            font-size: 13px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .lb-tools {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lb-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .lb-btn .icon {
+            width: 12px;
+            height: 12px;
+        }
+
+        .lb-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px 6px;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+        .lb-close:hover { opacity: 1; }
+
+        .lb-body {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 60px;
+        }
+
+        .lb-img {
+            max-width: 92vw;
+            max-height: 82vh;
+            object-fit: contain;
+            border-radius: 4px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            user-select: none;
+            transition: transform 0.2s ease-out;
+        }
+
+        .lb-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #ffffff;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 1010;
+        }
+
+        .lb-nav:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .lb-prev { left: 24px; }
+        .lb-next { right: 24px; }
+
+        .lb-footer {
+            padding: 16px 32px;
+            text-align: center;
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .actions-group { display: flex; gap: 6px; }
+
+        /* --- HEART EXPLOSION ANIMATION --- */
+        .confetti-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            color: var(--fav-active);
+            font-size: 20px;
+            line-height: 1;
+            animation: heartBurst 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes heartBurst {
+            0% { transform: translate(0, 0) scale(0); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(var(--s)); opacity: 0; }
+        }
+
+        .fav-btn.active .icon {
+            animation: heartPulse 0.4s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+        }
+
+        @keyframes heartPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO COVER -->
+    <header class="hero" id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="brand-subtitle">PXSet Studio Photography</div>
+            <h1 class="hero-title">{{ titolo }}</h1>
+            <div class="hero-meta">
+                <span>{{ foto|length }} Scatti</span>
+                <span>•</span>
+                <span><strong id="hero-pref-count">{{ preferiti|length }}</strong> Preferiti</span>
+            </div>
+        </div>
+        <a href="#galleria" class="scroll-down">
+            <span>Esplora</span>
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 16l-6-6h12z"/></svg>
+        </a>
+    </header>
+
+    <!-- STICKY NAVBAR -->
+    <nav class="navbar" id="galleria">
+        <a href="#" class="nav-brand">{{ titolo }}</a>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" id="tab-all" onclick="filtrarFoto('all')">
+                Tutte le Foto (<span id="count-all">{{ foto|length }}</span>)
+            </button>
+            <button class="nav-tab" id="tab-fav" onclick="filtrarFoto('fav')">
+                <svg class="icon" viewBox="0 0 24 24" style="color:var(--fav-active)"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                Preferiti <span class="badge" id="nav-pref-badge">{{ preferiti|length }}</span>
+            </button>
+        </div>
+
+        <div class="nav-actions">
+            <a href="#hero" class="btn-secondary">Torna Su</a>
+        </div>
+    </nav>
+
+    <!-- MAIN GALLERY GRID -->
+    <main class="gallery-container">
+        <div class="grid" id="photo-grid">
+            {% for f in foto %}
+            {% set is_fav = f in preferiti %}
+            <div class="card {% if is_fav %}has-pref{% endif %}" data-filename="{{ f }}" data-index="{{ loop.index0 }}">
+                <div class="fav-indicator" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </div>
+                <img src="/static/uploads/{{ slug }}/thumb/{{ f }}" loading="lazy" alt="Foto {{ f }}" onclick="apriLightbox({{ loop.index0 }})">
+                <div class="card-overlay">
+                    <div class="card-actions">
+                        <button type="button" class="icon-btn fav-btn {% if is_fav %}active{% endif %}" onclick="toggleFav('{{ f }}', this)" title="Aggiungi ai preferiti">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        </button>
+                        <div class="actions-group" style="display:flex; gap:6px;">
+                            <a class="icon-btn" href="/download/{{ slug }}/{{ f }}" title="Scarica Alta Risoluzione">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                            </a>
+                            <button type="button" class="icon-btn" onclick="apriLightbox({{ loop.index0 }})" title="Ingrandisci">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="empty-state" id="empty-favs">
+            <h3>Nessun preferito salvato</h3>
+            <p>Clicca sul simbolo del cuore sulle fotografie per aggiungerle ai tuoi preferiti.</p>
+        </div>
+    </main>
+
+    <!-- LIGHTBOX -->
+    <div class="lightbox" id="lightbox" onclick="chiudiSeSfondo(event)">
+        <div class="lb-header">
+            <div class="lb-title"><span id="lb-current-index">1</span> / {{ foto|length }}</div>
+            <div class="lb-tools">
+                <button class="lb-btn fav-btn" id="lb-fav-btn" onclick="toggleFavLightbox()">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    <span id="lb-fav-text">Preferita</span>
+                </button>
+                <a class="lb-btn" id="lb-download-btn" href="#" download>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                    <span>Download HD</span>
+                </a>
+                <button class="lb-close" onclick="chiudiLightbox()">×</button>
+            </div>
+        </div>
+
+        <div class="lb-body">
+            <button class="lb-nav lb-prev" onclick="cambiaFoto(-1)">‹</button>
+            <img class="lb-img" id="lb-img" src="" alt="">
+            <button class="lb-nav lb-next" onclick="cambiaFoto(1)">›</button>
+        </div>
+
+        <div class="lb-footer">
+            <span id="lb-filename">foto.jpg</span>
+        </div>
+    </div>
+
+    <script>
+        const slug = "{{ slug }}";
+        const fotoLista = {{ foto | tojson }};
+        let preferitiSet = new Set({{ preferiti | tojson }});
+        let indiceCorrente = 0;
+        let filtroAttivo = 'all';
+
+        function aggiornaContatori() {
+            const count = preferitiSet.size;
+            document.getElementById("hero-pref-count").textContent = count;
+            document.getElementById("nav-pref-badge").textContent = count;
+        }
+
+        function filtrarFoto(tipo) {
+            filtroAttivo = tipo;
+            document.getElementById("tab-all").classList.toggle("active", tipo === 'all');
+            document.getElementById("tab-fav").classList.toggle("active", tipo === 'fav');
+
+            const cards = document.querySelectorAll(".card");
+            let visibili = 0;
+
+            cards.forEach(card => {
+                const fname = card.dataset.filename;
+                const isFav = preferitiSet.has(fname);
+
+                if (tipo === 'all' || (tipo === 'fav' && isFav)) {
+                    card.style.display = "block";
+                    visibili++;
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            const emptyFavs = document.getElementById("empty-favs");
+            if (tipo === 'fav' && visibili === 0) {
+                emptyFavs.style.display = "block";
+            } else {
+                emptyFavs.style.display = "none";
+            }
+        }
+
+        function sparaCuoricini(origineEl) {
+            if (!origineEl) return;
+            const rect = origineEl.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const cuori = ["♥", "💖", "✨", "❤️", "🌸"];
+            const count = 12;
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement("span");
+                el.className = "confetti-heart";
+                el.textContent = cuori[Math.floor(Math.random() * cuori.length)];
+
+                const angle = (i / count) * 2 * Math.PI + (Math.random() - 0.5) * 0.5;
+                const distance = 40 + Math.random() * 60;
+                const dx = Math.cos(angle) * distance;
+                const dy = Math.sin(angle) * distance;
+                const scale = 0.5 + Math.random() * 1.2;
+
+                el.style.left = `${centerX}px`;
+                el.style.top = `${centerY}px`;
+                el.style.setProperty("--dx", `${dx}px`);
+                el.style.setProperty("--dy", `${dy}px`);
+                el.style.setProperty("--s", scale);
+
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 850);
+            }
+        }
+
+        async function toggleFav(nomeFile, btn) {
+            const res = await fetch(`/preferito/${slug}/${encodeURIComponent(nomeFile)}`, { method: "POST" });
+            if (!res.ok) return;
+            const data = await res.json();
+            const card = document.querySelector(`.card[data-filename="${CSS.escape(nomeFile)}"]`);
+
+            if (data.preferito) {
+                preferitiSet.add(nomeFile);
+                if (card) {
+                    card.classList.add("has-pref");
+                    const favBtn = card.querySelector(".fav-btn");
+                    if (favBtn) favBtn.classList.add("active");
+                }
+                const targetBtn = btn || (card ? card.querySelector(".fav-btn") : null) || document.getElementById("lb-fav-btn");
+                sparaCuoricini(targetBtn);
+            } else {
+                preferitiSet.delete(nomeFile);
+                if (card) {
+                    card.classList.remove("has-pref");
+                    const favBtn = card.querySelector(".fav-btn");
+                    if (favBtn) favBtn.classList.remove("active");
+                }
+            }
+
+            aggiornaContatori();
+            if (filtroAttivo === 'fav') filtrarFoto('fav');
+            if (document.getElementById("lightbox").classList.contains("open")) {
+                aggiornaStatoLightbox();
+            }
+        }
+
+        function apriLightbox(idx) {
+            indiceCorrente = idx;
+            const filename = fotoLista[indiceCorrente];
+            const img = document.getElementById("lb-img");
+            img.src = `/static/uploads/${slug}/thumb/${filename}`;
+
+            document.getElementById("lb-current-index").textContent = indiceCorrente + 1;
+            document.getElementById("lb-filename").textContent = filename;
+            document.getElementById("lb-download-btn").href = `/download/${slug}/${filename}`;
+
+            aggiornaStatoLightbox();
+            document.getElementById("lightbox").classList.add("open");
+            document.body.style.overflow = "hidden";
+        }
+
+        function aggiornaStatoLightbox() {
+            const filename = fotoLista[indiceCorrente];
+            const isFav = preferitiSet.has(filename);
+            const lbFavBtn = document.getElementById("lb-fav-btn");
+            const lbFavText = document.getElementById("lb-fav-text");
+
+            if (isFav) {
+                lbFavBtn.classList.add("active");
+                lbFavText.textContent = "Preferita";
+            } else {
+                lbFavBtn.classList.remove("active");
+                lbFavText.textContent = "Aggiungi a Preferiti";
+            }
+        }
+
+        function toggleFavLightbox() {
+            const filename = fotoLista[indiceCorrente];
+            toggleFav(filename, document.getElementById("lb-fav-btn"));
+        }
+
+        function chiudiLightbox() {
+            document.getElementById("lightbox").classList.remove("open");
+            document.body.style.overflow = "auto";
+        }
+
+        function chiudiSeSfondo(e) {
+            if (e.target.id === "lightbox" || e.target.classList.contains("lb-body")) {
+                chiudiLightbox();
+            }
+        }
+
+        function cambiaFoto(delta) {
+            indiceCorrente = (indiceCorrente + delta + fotoLista.length) % fotoLista.length;
+            apriLightbox(indiceCorrente);
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (!document.getElementById("lightbox").classList.contains("open")) return;
+            if (e.key === "Escape") chiudiLightbox();
+            if (e.key === "ArrowLeft") cambiaFoto(-1);
+            if (e.key === "ArrowRight") cambiaFoto(1);
+        });
+    </script>
+</body>
+</html>
